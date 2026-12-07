@@ -82,6 +82,20 @@ php artisan schedule:work
 
 En production, ajoutez une tâche planifiée Windows (ou un cron) qui exécute `php artisan schedule:run` chaque minute.
 
+## Déploiement sur Railway
+
+Railway construit l’application avec Railpack (PHP 8.4, extensions lues dans `composer.json`) et lance `php artisan migrate --force` à chaque démarrage.
+
+1. Ajoutez un service **MySQL** au projet.
+2. Dans les variables du service de l’application, ajoutez :
+   - `DB_URL` = référence à `MYSQL_URL` du service MySQL (`${{MySQL.MYSQL_URL}}`) ;
+   - `APP_KEY` (celle de votre `.env`, ou une nouvelle via `php artisan key:generate --show`) ;
+   - `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://votre-domaine` ;
+   - `ANTHROPIC_API_KEY` pour l’assistant.
+3. Données de démonstration, une seule fois : dans Settings → Deploy → Pre-deploy Command, mettez `php artisan migrate --force && php artisan db:seed --force` (cette commande s’exécute avant le démarrage, donc avant les migrations automatiques), redéployez, puis **retirez la commande** (sinon les données seraient réinsérées à chaque déploiement).
+
+Sans variable `DB_*`, la configuration lit aussi directement les variables `MYSQL_URL`, `MYSQLHOST`, etc. si elles sont présentes.
+
 ## Tests
 
 ```powershell
