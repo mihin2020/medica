@@ -32,7 +32,7 @@ Sans clé, ou si l’API est injoignable, l’assistant passe en **mode extraits
 
 ## Lancer le projet
 
-Prérequis : Laragon démarré (MySQL sur 127.0.0.1:3306, utilisateur `root` sans mot de passe), PHP 8.3 ou plus, Node 20 ou plus.
+Prérequis : Laragon démarré (MySQL sur 127.0.0.1:3306, utilisateur `root` sans mot de passe), PHP 8.4 ou plus (extensions gd, zip, pdo_mysql, mbstring, dom, xmlreader, zlib), Node 20 ou plus.
 
 ```powershell
 composer install
