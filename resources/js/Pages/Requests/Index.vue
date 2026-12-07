@@ -1,5 +1,5 @@
 <script setup>
-import { reactive, watch } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import Icon from '@/Components/Icon.vue';
@@ -13,7 +13,10 @@ const f = reactive({
     tab: props.filters.tab, status: props.filters.status ?? '', organization: props.filters.organization ?? '', search: props.filters.search ?? '',
 });
 let t;
-const apply = () => router.get('/demandes', Object.fromEntries(Object.entries(f).filter(([, v]) => v)), { preserveState: true, replace: true });
+const query = () => Object.fromEntries(Object.entries(f).filter(([, v]) => v));
+// URLSearchParams n'est pas accessible dans le template Vue : le lien est calculé ici.
+const exportUrl = computed(() => '/demandes/export?' + new URLSearchParams(query()).toString());
+const apply = () => router.get('/demandes', query(), { preserveState: true, replace: true });
 watch(() => [f.tab, f.status, f.organization], apply);
 watch(() => f.search, () => { clearTimeout(t); t = setTimeout(apply, 300); });
 const pickStatus = (s) => {
@@ -30,7 +33,7 @@ const pickStatus = (s) => {
                 <p class="subtitle">Signalements et questions des utilisateurs, triés par priorité</p>
             </div>
             <div class="page-actions">
-                <a :href="'/demandes/export?' + new URLSearchParams(Object.fromEntries(Object.entries(f).filter(([, v]) => v))).toString()" class="btn btn-secondary"><Icon name="sheet" />Exporter (Excel)</a>
+                <a :href="exportUrl" class="btn btn-secondary"><Icon name="sheet" />Exporter (Excel)</a>
                 <Link v-if="can['requests.create']" href="/signaler" class="btn btn-primary"><Icon name="plus" />Nouvelle demande</Link>
             </div>
         </div>
