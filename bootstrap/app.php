@@ -18,6 +18,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Hébergement derrière un proxy (Railway) : le HTTPS s'arrête au proxy, qui transmet
+        // la requête en HTTP avec les en-têtes X-Forwarded-*. Sans cela, les liens et les
+        // fichiers CSS/JS seraient générés en http:// et bloqués par le navigateur.
+        $middleware->trustProxies(at: '*');
+
         $middleware->web(append: [
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
